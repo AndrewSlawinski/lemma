@@ -16,72 +16,63 @@
  * is". Keep it accurate and within the 1024-char frontmatter budget.
  */
 import { VERSION } from "../version.js";
-
 /** Marker embedded in the installed file so installSkill() can detect the version. */
 export const SKILL_VERSION_STAMP = `lemma:skill:v=${VERSION}`;
-
 export function buildSkillContent(): string {
   return `---
 name: lemma
-description: Persistent cross-session memory for AI agents via MCP. BEFORE starting ANY task (coding, debugging, refactoring, research, docs, optimization — any language), FIRST call memory_read to load what you already know so you never re-derive or re-explore known facts. AFTER finishing, call memory_add to persist new findings and session_attempt for dead ends — unsaved knowledge is lost permanently. Distills reusable guides from experience.
+description: Persistent cross-session memory for AI agents via MCP. BEFORE starting ANY task, FIRST call memory_read to load what you already know so you never re-derive or re-explore known facts. AFTER finishing, call memory_add to persist findings and session_attempt for dead ends — unsaved knowledge is lost permanently.
 ---
-
 <!-- ${SKILL_VERSION_STAMP} -->
-
-# Lemma — Persistent Memory & Learning
-
-Lemma is a persistent memory server for AI agents over the Model Context Protocol.
-Every session starts blank — knowledge survives ONLY through tool calls. If you
-learn something and don't save it (\`memory_add\`), it is gone permanently.
-
+# Lemma — Persistent Memory
 ## Workflow
-1. **RECALL** — \`memory_read\` / \`semantic_search\`: load what's already known for this
-   project/task. Never re-explore code or re-derive facts that are already saved.
-2. **ACT** — do the task.
-3. **PERSIST** — \`memory_add\` for new insights; \`guide_practice\` for guides applied;
-   \`session_attempt\` for abandoned/dead-end approaches (the most valuable records).
-
-## Two knowledge layers
-- **Memory fragments** (\`memory_read\` / \`memory_add\`): atomic facts. Types: \`fact\`,
-  \`pattern\`, \`lesson\`, \`warning\`, \`context\`. Confidence evolves with use and feedback.
-- **Guides** (\`guide_get\` / \`guide_distill\` / \`guide_practice\`): procedural skills
-  distilled from fragments. Track usage count + success/failure rate.
-Pipeline: \`experience -> memory_add -> pattern/lesson -> guide_distill -> guide_practice\`.
-
-## Tools at a glance
-- **Recall & search**: \`memory_read\`, \`semantic_search\`, \`memory_library\` (full
-  snapshot + maintenance signals), \`memory_stats\`, \`memory_audit\`.
-- **Write & maintain**: \`memory_add\`, \`memory_update\`, \`memory_forget\`,
-  \`memory_merge\`, \`memory_relate\` (supports / contradicts / supersedes / related_to),
-  \`memory_feedback\`.
-- **Guides**: \`guide_get\`, \`guide_create\`, \`guide_distill\`, \`guide_practice\`,
-  \`guide_update\`, \`guide_forget\`, \`guide_merge\`.
-- **Sessions & reasoning**: \`session_start\`, \`session_end\`, \`session_attempt\`,
-  \`session_stats\`, \`suggestion_respond\`.
-- **Background intelligence**: \`conflict_scan\`, \`proactive_analysis\`,
-  \`project_analytics\` (run automatically; act on signals when sensible).
-
-## Writing a fragment
+1. **RECALL** — \`memory_read\` / \`semantic_search\` before acting. Summaries by
+   default (title + description); \`id\` = full text. Scope: project + global;
+   \`all=true\` = all projects.
+2. **ACT** — bracket with \`session_start\` / \`session_end\`.
+3. **PERSIST** — \`memory_add\` findings; \`guide_practice\` if a guide was applied;
+   \`session_attempt\` for dead ends (most valuable).
+## Types — choose, don't default to fact
+\`fact\` technical/API/version · \`pattern\` repeated solution · \`lesson\` learned
+from mistake/debugging · \`warning\` gotcha/pitfall · \`context\` env/project setup.
+## Fragments
 \`\`\`
 ## [Topic Title]
 ### Context
-[1-2 sentences: what and why it matters]
-### [Content Section]
-- [Key fact 1]
-- [Key fact 2]
-### Rules (optional)
-- [Absolute constraint]
+[1–2 sentences: what + why]
+### [Content]
+- [Key fact]  (Rules section optional for patterns/warnings)
 \`\`\`
-One idea per fragment, 30-2000 chars, structured markdown (not prose). **Store
-fragments in ENGLISH** (required for search/retrieval). Never ask permission to save.
-
-## Background intelligence
-Conflict detection, distill/merge/refine suggestions, and auto-linking run
-automatically. From the CLI, \`lemma -lib\` prints a full knowledge-base snapshot
-and \`lemma -vis\` launches a visualizer.
+30–2000 chars, title ≤ 80, ENGLISH, one idea, \`##\` + ≥1 \`###\`.
+\`project\`: omit = cwd auto-detect; \`global\` / null = cross-project. Optional
+\`evidence\` (file + snippet). Secrets auto-redacted (\`confirm=true\` to keep).
+## Guides
+Guides are procedural skills distilled from \`pattern\`/\`lesson\` fragments.
+\`guide_distill\` copies the whole fragment as a learning, links both ways, and
+clears \`distill_candidate\` — reusable procedure only, never status logs.
+\`guide_get\` before use; \`guide_practice\` after.
+Pipeline: \`experience -> memory_add -> pattern/lesson -> guide_distill -> guide_practice\`.
+## Maintain
+- \`memory_update\`: title, fragment, confidence, or \`type\` (retype in place).
+- \`memory_forget\`: default hard delete; \`consolidate=true\` down-weights to 0.05
+  (reversible); \`invalidate=true\` hides, keeps row + history (audit treats as gone).
+- \`memory_merge\` duplicates; \`memory_relate\`: \`supports\` / \`contradicts\` /
+  \`supersedes\` / \`related_to\`; \`memory_feedback\` adjusts confidence.
+- \`memory_library\` snapshot + suggestions; \`memory_audit\` integrity. **Backup
+  before bulk changes**: \`backup_create\`; preview before \`backup_restore\`
+  (replace, not merge).
+## Tools
+Recall: \`memory_read\`, \`semantic_search\`, \`memory_library\`, \`memory_stats\`,
+\`memory_audit\`. Write: \`memory_add\`, \`memory_update\`, \`memory_forget\`,
+\`memory_merge\`, \`memory_relate\`, \`memory_feedback\`. Guides: \`guide_get\`,
+\`guide_create\`, \`guide_distill\`, \`guide_practice\`, \`guide_update\`,
+\`guide_forget\`, \`guide_merge\`. Sessions: \`session_start\`, \`session_end\`,
+\`session_attempt\`, \`session_stats\`, \`suggestion_respond\`. Backup:
+\`backup_create\`, \`backup_preview\`, \`backup_restore\`. Auto background:
+\`conflict_scan\`, \`proactive_analysis\`, \`project_analytics\` — act on signals.
+CLI: \`lemma -lib\`, \`lemma -vis\`.
 `;
 }
-
 /** Extract the version stamp from an installed skill file, or null if absent/unparseable. */
 export function parseSkillVersion(content: string): string | null {
   const m = content.match(/lemma:skill:v=(\S+)/);
