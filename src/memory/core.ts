@@ -5,13 +5,13 @@ import crypto from "crypto";
 import type { MemoryFragment, MemoryRelation, MemoryStats, AuditResult, FragmentType } from "../types.js";
 import { logger } from "../logger.js";
 
-import { getDb, setDataDir } from "../db/database.js";
+import { getDb, setDataDir, defaultDataDir } from "../db/database.js";
 import * as store from "../db/memory-store.js";
 import { sanitizeFtsQuery } from "../db/fts.js";
 import { calculateQualityScore } from "../intelligence/scoring.js";
 import { loadConfig } from "./config.js";
 
-let MEMORY_DIR = path.join(os.homedir(), ".lemma");
+let MEMORY_DIR = defaultDataDir();
 
 export function setMemoryDir(dir: string): void {
   MEMORY_DIR = dir;

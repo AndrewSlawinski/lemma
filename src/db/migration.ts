@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import os from "os";
-import { LemmaDB } from "./database.js";
+import { LemmaDB, defaultDataDir } from "./database.js";
 import { MIGRATIONS } from "./schema.js";
 import { logger } from "../logger.js";
 
@@ -352,7 +352,7 @@ export function migrateFromJsonl(
   lemmaDb: LemmaDB,
   dataDir?: string,
 ): { memories: number; guides: number; sessions: number } {
-  const dir = dataDir || path.join(os.homedir(), ".lemma");
+  const dir = dataDir || defaultDataDir();
 
   const memoriesPath = path.join(dir, "memory.jsonl");
   const guidesPath = path.join(dir, "guides.jsonl");

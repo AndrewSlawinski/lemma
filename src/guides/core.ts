@@ -3,7 +3,7 @@ import path from "path";
 import crypto from "crypto";
 import { TASK_GUIDE_MAP } from "./task-map.js";
 import { logger } from "../logger.js";
-import { getDb, setDataDir } from "../db/database.js";
+import { getDb, setDataDir, defaultDataDir } from "../db/database.js";
 import type { LemmaDB } from "../db/database.js";
 import type { Guide, GuideSuggestion, SuggestResult } from "../types.js";
 
@@ -38,7 +38,7 @@ export function mergeGuideRefs(existing: string[] | undefined, additions: string
   return out;
 }
 
-let _guidesDir: string = path.join(os.homedir(), ".lemma");
+let _guidesDir: string = defaultDataDir();
 
 export function setGuidesDir(dir: string): void {
   _guidesDir = dir;

@@ -6,7 +6,11 @@ import { logger } from "../logger.js";
 import { runMigrations } from "./migration.js";
 import { DatabaseClient, connectionBlocker, type ConnectionInspection } from "./clients.js";
 
-const DEFAULT_DB_PATH = path.join(os.homedir(), ".lemma", "lemma.db");
+/** Data directory from LEMMA_DATA_DIR (LEMA_DATA_DIR accepted as alias), else ~/.lemma. */
+export function defaultDataDir(): string {
+  return process.env.LEMMA_DATA_DIR || process.env.LEMA_DATA_DIR || path.join(os.homedir(), ".lemma");
+}
+const DEFAULT_DB_PATH = path.join(defaultDataDir(), "lemma.db");
 
 export class LemmaDB {
   private static readonly MAX_CACHE_SIZE = 200;
@@ -90,7 +94,7 @@ export class LemmaDB {
 
 let _instance: LemmaDB | null = null;
 let _currentPath: string | null = null;
-let _dataDir: string | null = null;
+let _dataDir: string | null = process.env.LEMMA_DATA_DIR || process.env.LEMA_DATA_DIR || null;
 
 export function setDataDir(dir: string): void {
   _dataDir = dir;

@@ -4,9 +4,9 @@ import crypto from "crypto";
 import { logger } from "../logger.js";
 import type { Session } from "../types.js";
 import type { Attempt, AttemptOutcome, ImprovementSuggestion, SuggestionStatus } from "../types.js";
-import { getDb, setDataDir } from "../db/database.js";
+import { getDb, setDataDir, defaultDataDir } from "../db/database.js";
 
-let SESSIONS_DIR = path.join(os.homedir(), ".lemma");
+let SESSIONS_DIR = defaultDataDir();
 
 export function setSessionsDir(dir: string): void {
   SESSIONS_DIR = dir;

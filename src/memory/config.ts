@@ -57,7 +57,9 @@ export function setConfigDir(dir: string): void {
 }
 
 function getConfigPath(): string {
-  return _configDir ? path.join(_configDir, "config.json") : CONFIG_PATH;
+  if (_configDir) return path.join(_configDir, "config.json");
+  const envDir = process.env.LEMMA_DATA_DIR || process.env.LEMA_DATA_DIR;
+  return envDir ? path.join(envDir, "config.json") : CONFIG_PATH;
 }
 
 export function loadConfig(): LemmaConfig {
@@ -74,6 +76,7 @@ export function loadConfig(): LemmaConfig {
       logger.data("config.json", "loaded", { hasCustom: true });
     } else {
       _config = { ...DEFAULT_CONFIG };
+      fs.mkdirSync(path.dirname(configPath), { recursive: true });
       fs.writeFileSync(configPath, JSON.stringify(DEFAULT_CONFIG, null, 2) + "\n", "utf-8");
       logger.data("config.json", "created_with_defaults");
     }
