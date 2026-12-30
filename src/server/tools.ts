@@ -410,7 +410,7 @@ export const TOOLS: ToolDefinition[] = [
   },
   {
     name: "memory_update",
-    description: "Update an existing memory fragment by ID. Can update title, fragment text, confidence, or all.",
+    description: "Update an existing memory fragment by ID. Can update title, fragment text, confidence, type, or all.",
     inputSchema: {
       additionalProperties: false,
       type: "object",
@@ -430,6 +430,11 @@ export const TOOLS: ToolDefinition[] = [
         confidence: {
           type: "number",
           description: "New confidence value 0-1 (optional)",
+        },
+        type: {
+          type: "string",
+          enum: ["fact", "pattern", "lesson", "warning", "context"],
+          description: "New fragment type (optional)",
         },
       },
       required: ["id"],

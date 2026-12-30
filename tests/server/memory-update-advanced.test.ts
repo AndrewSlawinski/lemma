@@ -77,6 +77,40 @@ describe("handleMemoryUpdate — confidence", () => {
   });
 });
 
+describe("handleMemoryUpdate — fragment type", () => {
+  test("changes fragment type from fact to lesson", async () => {
+    const f = core.createFragment("text", "ai", "Title", null);
+    assert.equal(f.type, "fact");
+    core.saveMemory([f]);
+    const result = await handlers.handleMemoryUpdate({ id: f.id, type: "lesson" });
+    assert.ok(!result.isError);
+    assert.equal(core.getFragmentById(f.id)!.type, "lesson");
+  });
+  test("changes fragment type combined with title", async () => {
+    const f = core.createFragment("text", "ai", "Title", null);
+    core.saveMemory([f]);
+    const result = await handlers.handleMemoryUpdate({ id: f.id, type: "warning", title: "Retyped" });
+    assert.ok(!result.isError);
+    const saved = core.getFragmentById(f.id)!;
+    assert.equal(saved.type, "warning");
+    assert.equal(saved.title, "Retyped");
+  });
+  test("rejects invalid fragment type", async () => {
+    const f = core.createFragment("text", "ai", "Title", null);
+    core.saveMemory([f]);
+    const result = await handlers.handleMemoryUpdate({ id: f.id, type: "bogus" });
+    assert.equal(result.isError, true);
+    assert.ok(result.content[0].text.includes("type"));
+    assert.equal(core.getFragmentById(f.id)!.type, "fact");
+  });
+  test("rejects non-string fragment type", async () => {
+    const f = core.createFragment("text", "ai", "Title", null);
+    core.saveMemory([f]);
+    const result = await handlers.handleMemoryUpdate({ id: f.id, type: 42 as any });
+    assert.equal(result.isError, true);
+    assert.ok(result.content[0].text.includes("type"));
+  });
+});
 describe("handleMemoryUpdate — type validation", () => {
   test("rejects non-string title value", async () => {
     const f = core.createFragment("text", "ai", "Title", null);

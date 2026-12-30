@@ -755,6 +755,7 @@ export function updateFragmentInDb(id: string, updates: {
   title?: string;
   fragment?: string;
   confidence?: number;
+  type?: FragmentType;
   session_id?: string | null;
   task_type?: string | null;
   related_guides?: string[];

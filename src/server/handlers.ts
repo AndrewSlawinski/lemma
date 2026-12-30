@@ -81,6 +81,7 @@ interface MemoryUpdateArgs {
   title?: string;
   fragment?: string;
   confidence?: number;
+  type?: string;
 }
 
 interface MemoryForgetArgs {
@@ -1384,8 +1385,9 @@ export async function handleMemoryUpdate(args?: MemoryUpdateArgs): Promise<ToolR
   const title = args?.title;
   const fragment = args?.fragment;
   const confidence = args?.confidence;
+  const type = args?.type;
 
-  logger.flow("memory_update", "start", { id, has_title: title !== undefined, has_fragment: fragment !== undefined, has_confidence: confidence !== undefined });
+  logger.flow("memory_update", "start", { id, has_title: title !== undefined, has_fragment: fragment !== undefined, has_confidence: confidence !== undefined, has_type: type !== undefined });
 
   if (!id || typeof id !== "string") {
     logger.warn("memory_update validation failed", { reason: "missing or invalid id" });
@@ -1445,11 +1447,23 @@ export async function handleMemoryUpdate(args?: MemoryUpdateArgs): Promise<ToolR
     }
     logger.debug("memory_update updating_confidence", { id, new_confidence: confidence });
   }
+  const validTypes = ["fact", "pattern", "lesson", "warning", "context"];
+  if (type !== undefined) {
+    if (typeof type !== "string" || !validTypes.includes(type)) {
+      logger.warn("memory_update validation failed", { reason: "invalid type", type });
+      return {
+        content: [{ type: "text", text: `Error: 'type' must be one of: ${validTypes.join(", ")}` }],
+        isError: true,
+      };
+    }
+    logger.debug("memory_update updating_type", { id, new_type: type });
+  }
 
   const updates: Record<string, unknown> = {};
   if (title !== undefined) updates.title = title;
   if (fragment !== undefined) updates.fragment = fragment;
   if (confidence !== undefined) updates.confidence = confidence;
+  if (type !== undefined) updates.type = type;
 
   const success = core.updateFragmentInDb(id, updates);
   if (!success) {
